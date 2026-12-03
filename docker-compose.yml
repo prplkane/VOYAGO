@@ -1,5 +1,7 @@
-# Local MySQL for development. The schema is loaded the first time the volume is created.
-# Reset the database with: docker compose down -v && docker compose up -d
+# Whole app:          docker compose up --build      -> http://localhost:3000
+# Database only (dev): docker compose up -d db
+# Settings come from backend/.env (copy backend/env.example and set JWT_SECRET).
+# The schema loads the first time the volume is created. Reset: docker compose down -v
 services:
   db:
     image: mysql:8.4
@@ -18,6 +20,34 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  extractor:
+    build: ./email_extractor
+    # No published port: only the app container can reach it.
+
+  app:
+    build: .
+    env_file:
+      - path: backend/.env
+        required: false
+    # These win over backend/.env, which is written for development.
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: voyago
+      DB_PASSWORD: voyago
+      DB_NAME: voyago
+      EXTRACTOR_URL: http://extractor:8000
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      extractor:
+        condition: service_started
 
 volumes:
   db-data:

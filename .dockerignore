@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+**/.env
+**/venv
+**/__pycache__
+email_extractor
+backend/test
+**/*.bat

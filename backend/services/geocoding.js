@@ -17,6 +17,8 @@ async function geocodeLocation(location_input) {
     console.warn('🌍 Geocoding: No location input provided');
     return null;
   }
+  // Tests and CI set this so they do not call OpenStreetMap.
+  if (process.env.GEOCODING_DISABLED === '1') return null;
   
   console.log(`🌍 Geocoding: Requesting geocode for "${location_input}"`);
   
@@ -26,7 +28,7 @@ async function geocodeLocation(location_input) {
     
     const geoResponse = await nodeFetch(url, { 
       headers: { 
-        'User-Agent': 'TravelApp/1.0 (NodeApp)' 
+        'User-Agent': 'Voyago/1.0 (+https://github.com/prplkane/VOYAGO)' 
       } 
     });
 

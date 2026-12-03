@@ -9,7 +9,7 @@ echo   1. Backend (Node.js/Express)
 echo   2. Frontend (React/Vite)
 echo   3. Email Extractor (Python/FastAPI)
 echo.
-echo Start MySQL first: docker compose up -d
+echo Start MySQL first: docker compose up -d db
 echo.
 echo Press any key to continue or CTRL+C to cancel...
 pause >nul

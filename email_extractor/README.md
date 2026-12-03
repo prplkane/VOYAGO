@@ -26,6 +26,6 @@ pip install -r requirements.txt
 python -m uvicorn main:app --port 8000
 ```
 
-uvicorn listens only on `127.0.0.1` by default. Keep it that way: the service trusts whatever token it is sent.
+uvicorn listens only on `127.0.0.1` by default. Keep it that way: the service trusts whatever token it is sent. The Docker image listens on all interfaces inside its container, but `docker-compose.yml` publishes no port for it, so only the app container can reach it.
 
 `python test_filter.py` runs the extractor on two sample emails and prints the fields it found.

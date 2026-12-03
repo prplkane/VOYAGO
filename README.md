@@ -1,5 +1,7 @@
 # Voyago
 
+[![Tests](https://github.com/prplkane/VOYAGO/actions/workflows/tests.yml/badge.svg)](https://github.com/prplkane/VOYAGO/actions/workflows/tests.yml)
+
 Voyago is a group trip planner. You create a trip, invite the people going, and keep the itinerary, calendar and shared budget in one place. It can also import flight and hotel confirmations from Gmail.
 
 A three-person team built Voyago in 2025 as its capstone for CIS 440, Capstone in Information Systems, at Arizona State University's W. P. Carey School of Business. This repository is a cleaned-up copy of the team's code with a fresh history.
@@ -26,14 +28,31 @@ A three-person team built Voyago in 2025 as its capstone for CIS 440, Capstone i
 
 Route layout: [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
 
-## Running it locally
+## Running it with Docker
 
-You need Node.js 20.19 or later (or 22.12+) and Docker. Docker is only used for MySQL; a local MySQL 8 server also works. The Gmail import also needs Python 3.10 or later.
+This is the quickest way to try it. You need Docker only.
 
-1. **Start the database.** The schema loads automatically on first start.
+```sh
+cp backend/env.example backend/.env    # then set JWT_SECRET in backend/.env
+docker compose up --build
+```
+
+Open http://localhost:3000. Compose starts three containers:
+
+- MySQL, with the schema loaded on first start
+- the web app: the API serving the built frontend
+- the email extractor, which only the web app can reach
+
+Settings such as the Google and Gemini keys come from `backend/.env`; compose sets the database and service addresses itself. To start over with an empty database, run `docker compose down -v`.
+
+## Running it for development
+
+You need Node.js 20.19 or later (or 22.12+), plus Docker or a local MySQL 8 server. The Gmail import also needs Python 3.10 or later.
+
+1. **Start the database only.** The schema loads automatically on first start.
 
    ```sh
-   docker compose up -d
+   docker compose up -d db
    ```
 
    To use your own MySQL server instead, run `backend/database_schema.sql` on it and change the `DB_*` values in step 2.
@@ -51,7 +70,7 @@ You need Node.js 20.19 or later (or 22.12+) and Docker. Docker is only used for 
 
    ```sh
    npm install
-   npm start          # or: npm run dev, which restarts on changes
+   npm run dev        # restarts on changes; npm start runs it once
    ```
 
 4. **Start the frontend.** In a second terminal, run the commands below, then open http://localhost:5173. Vite forwards `/api` requests to the backend.
@@ -64,14 +83,12 @@ You need Node.js 20.19 or later (or 22.12+) and Docker. Docker is only used for 
 
 On Windows, `START_ALL.bat` opens the backend, frontend and extractor in three windows. Start the database first.
 
-To build a single-server version, run `npm run build` in `frontend/`. The backend then serves `frontend/dist` on port 3000.
-
 ### Gmail import (optional)
 
 1. In Google Cloud, enable the Gmail API and create an OAuth client of type *Web application*.
 2. Add `http://localhost:3000/api/gmail/callback` as an authorized redirect URI.
 3. Put the client ID and secret in `backend/.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-4. Start the extractor on port 8000. The extractor itself needs no configuration: the backend sends it each user's Gmail token with each request.
+4. With Docker, the extractor is already running. For development, start it on port 8000. It needs no configuration: the backend sends it each user's Gmail token with each request.
 
    ```sh
    cd email_extractor
@@ -100,9 +117,17 @@ Set `GEMINI_API_KEY` in `backend/.env`. The model defaults to `gemini-3.8-flash`
 
 This is a student project and has not been audited. Do not run it with real user data on a public server without a review.
 
-## Checks
+## Tests
 
-There is no automated test suite. To check the frontend:
+The backend tests start the API on port 3100 against the MySQL database and exercise sign-up, trip access, invitations, expenses, profiles and the Gmail connection. They create their own users, so the database does not have to be empty. Those users and their trips stay in the database afterwards; `docker compose down -v` clears everything.
+
+```sh
+docker compose up -d db
+cd backend
+npm test
+```
+
+The frontend has lint and a production build:
 
 ```sh
 cd frontend
@@ -111,6 +136,8 @@ npm run build
 ```
 
 `python email_extractor/test_filter.py` runs the booking extractor on two sample emails and prints the fields it finds.
+
+GitHub Actions runs all of these on pushes to `main` and on pull requests, and checks that the Docker images build.
 
 ## Authors
 

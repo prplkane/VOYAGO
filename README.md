@@ -143,4 +143,4 @@ GitHub Actions runs all of these on pushes to `main` and on pull requests, and c
 
 - [prplkane](https://github.com/prplkane)
 - Tate Taguchi ([ttaguchi17](https://github.com/ttaguchi17))
-- Pranav
+- Pranav ([pgoyal19-sm](https://github.com/pgoyal19-sm))
